@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NextJob - Testar API</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+        }
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+        .endpoint {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 8px;
+        }
+        .endpoint h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        .endpoint button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        .endpoint button:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        .endpoint button:active {
+            transform: translateY(0);
+        }
+        textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 14px;
+            margin-bottom: 15px;
+            resize: vertical;
+        }
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .result {
+            background: #f8f9fa;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        .result pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            color: #333;
+        }
+        .success {
+            border-color: #28a745;
+            background: #d4edda;
+        }
+        .error {
+            border-color: #dc3545;
+            background: #f8d7da;
+        }
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+            font-weight: bold;
+        }
+        .info {
+            background: #e7f3ff;
+            border-left: 4px solid #0066cc;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+        .info strong {
+            color: #0066cc;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 NextJob API Tester</h1>
+        
+        <div class="info">
+            <strong>📡 Backend URL:</strong> http://localhost:8080<br>
+            <strong>🔑 Status:</strong> <span id="status">Verificando...</span>
+        </div>
+
+        <!-- Endpoint 1: Health Check -->
+        <div class="endpoint">
+            <h2>1️⃣ Health Check (GET)</h2>
+            <button onclick="testHealth()">Testar Health</button>
+            <div id="result-health"></div>
+        </div>
+
+        <!-- Endpoint 2: Info -->
+        <div class="endpoint">
+            <h2>2️⃣ API Info (GET)</h2>
+            <button onclick="testInfo()">Testar Info</button>
+            <div id="result-info"></div>
+        </div>
+
+        <!-- Endpoint 3: Analyze Resume -->
+        <div class="endpoint">
+            <h2>3️⃣ Analisar Currículo (POST)</h2>
+            <textarea id="resumeText" placeholder="Cole seu currículo aqui...">João Silva
+Desenvolvedor Full Stack Senior
+Email: joao.silva@email.com | Telefone: (11) 99999-9999
+LinkedIn: linkedin.com/in/joaosilva | GitHub: github.com/joaosilva
+
+RESUMO PROFISSIONAL
+Desenvolvedor Full Stack com 8 anos de experiência em desenvolvimento de aplicações web e mobile. Especialista em Java, Spring Boot, React e React Native.
+
+EXPERIÊNCIA PROFISSIONAL
+
+Desenvolvedor Senior - Tech Company Brasil (2020 - Presente)
+• Desenvolvimento de APIs REST com Spring Boot e microserviços
+• Implementação de frontend com React e TypeScript
+• Integração com bancos PostgreSQL e MongoDB
+• Deploy em Azure e AWS usando Docker e Kubernetes
+• Mentoria de desenvolvedores junior
+
+Desenvolvedor Pleno - Startup XYZ (2017 - 2020)
+• Desenvolvimento de aplicativos mobile com React Native
+• Integração com APIs REST e GraphQL
+• Implementação de testes automatizados com Jest
+• Trabalho em equipe ágil (Scrum)
+
+HABILIDADES TÉCNICAS
+• Backend: Java, Spring Boot, Node.js, Python
+• Frontend: React, React Native, TypeScript, JavaScript
+• Banco de Dados: PostgreSQL, MongoDB, MySQL
+• DevOps: Docker, Kubernetes, Azure DevOps, GitHub Actions
+• Ferramentas: Git, Maven, Gradle, IntelliJ IDEA
+
+FORMAÇÃO
+• Bacharelado em Ciência da Computação - USP (2013-2017)
+• MBA em Arquitetura de Software - FIAP (2019-2020)
+
+CERTIFICAÇÕES
+• Oracle Certified Professional Java SE 11
+• AWS Certified Developer Associate
+• Scrum Master Certified (SMC)</textarea>
+            <button onclick="testAnalyze()">Analisar Currículo</button>
+            <div id="result-analyze"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8080/api';
+
+        // Verificar status na inicialização
+        window.onload = async () => {
+            try {
+                const response = await fetch(`${API_BASE}/health`);
+                if (response.ok) {
+                    document.getElementById('status').innerHTML = '<span style="color: green;">✅ Online</span>';
+                } else {
+                    document.getElementById('status').innerHTML = '<span style="color: red;">❌ Offline</span>';
+                }
+            } catch (error) {
+                document.getElementById('status').innerHTML = '<span style="color: red;">❌ Não conectado</span>';
+            }
+        };
+
+        async function testHealth() {
+            const resultDiv = document.getElementById('result-health');
+            resultDiv.innerHTML = '<div class="loading">Testando...</div>';
+            
+            try {
+                const response = await fetch(`${API_BASE}/health`);
+                const data = await response.json();
+                
+                resultDiv.innerHTML = `
+                    <div class="result success">
+                        <strong>✅ Sucesso (${response.status})</strong>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    </div>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="result error">
+                        <strong>❌ Erro</strong>
+                        <pre>${error.message}</pre>
+                    </div>
+                `;
+            }
+        }
+
+        async function testInfo() {
+            const resultDiv = document.getElementById('result-info');
+            resultDiv.innerHTML = '<div class="loading">Testando...</div>';
+            
+            try {
+                const response = await fetch(`${API_BASE}/info`);
+                const data = await response.json();
+                
+                resultDiv.innerHTML = `
+                    <div class="result success">
+                        <strong>✅ Sucesso (${response.status})</strong>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    </div>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="result error">
+                        <strong>❌ Erro</strong>
+                        <pre>${error.message}</pre>
+                    </div>
+                `;
+            }
+        }
+
+        async function testAnalyze() {
+            const resultDiv = document.getElementById('result-analyze');
+            const resumeText = document.getElementById('resumeText').value;
+            
+            if (!resumeText.trim()) {
+                alert('Por favor, cole um currículo no campo de texto!');
+                return;
+            }
+            
+            resultDiv.innerHTML = '<div class="loading">🤖 Analisando com IA Groq Llama 3.3 70B... Aguarde 10-30 segundos...</div>';
+            
+            try {
+                const response = await fetch(`${API_BASE}/analyze-resume`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        resumeText: resumeText,
+                        fileName: 'curriculo-teste.txt',
+                        fileSize: `${(resumeText.length / 1024).toFixed(2)} KB`
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    resultDiv.innerHTML = `
+                        <div class="result success">
+                            <strong>✅ Análise Concluída (${response.status})</strong>
+                            <pre>${JSON.stringify(data, null, 2)}</pre>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="result error">
+                            <strong>❌ Erro (${response.status})</strong>
+                            <pre>${JSON.stringify(data, null, 2)}</pre>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="result error">
+                        <strong>❌ Erro de Conexão</strong>
+                        <pre>${error.message}</pre>
+                    </div>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>
